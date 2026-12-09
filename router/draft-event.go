@@ -26,7 +26,24 @@ func (h *Handlers) HandleGetDraftEvent(c echo.Context) error {
 }
 
 func (h *Handlers) HandleUpdateDraftEvent(c echo.Context) error {
-	return nil
+	draftEventID, err := getPathDraftEventID(c)
+	if err != nil {
+		return notFound(err)
+	}
+
+	var req presentation.DraftEventReqUpdate
+	if err := c.Bind(&req); err != nil {
+		return badRequest(err, message(err.Error()))
+	}
+	params := presentation.ConvDraftEventReqUpdateTodomainWriteDraftEventParams(req)
+
+	reqID := c.Get(userIDKey).(uuid.UUID)
+	event, err := h.Service.UpdateDraftEvent(c.Request().Context(), reqID, draftEventID, params)
+	if err != nil {
+		return judgeErrorResponse(err)
+	}
+
+	return c.JSON(http.StatusCreated, presentation.ConvDomainDraftEventToDraftEventSchedulingResults(*event))
 }
 
 func (h *Handlers) HandleDeleteDraftEvent(c echo.Context) error {

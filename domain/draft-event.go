@@ -61,9 +61,9 @@ type WriteDraftEventParams struct {
 	Description string
 	Open        bool
 	Deadline    time.Time
-	Admins      []User
-	Invitees    []User
-	Tags        []EventTag
+	Admins      []uuid.UUID
+	Invitees    []uuid.UUID
+	Tags        []EventTagParams
 	TimeWindows []DraftEventTimeWindow
 }
 

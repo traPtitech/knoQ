@@ -221,3 +221,27 @@ func ConvDomainDraftEventToDraftEventSchedulingResults(src domain.DraftEvent) (d
 	}
 	return
 }
+
+func ConvDraftEventReqUpdateTodomainWriteDraftEventParams(src DraftEventReqUpdate) (dst domain.WriteDraftEventParams) {
+	dst.Name = src.Name
+	dst.Description = src.Description
+	dst.Open = src.Open
+	dst.Deadline = src.Deadline
+	dst.Admins = src.Admins
+	dst.Invitees = src.Invitees
+	dst.Tags = make([]domain.EventTagParams, len(src.Tags))
+	for i := range src.Tags {
+		dst.Tags[i] = domain.EventTagParams(src.Tags[i])
+	}
+	dst.TimeWindows = make([]domain.DraftEventTimeWindow, len(src.AdditionalCandidateSlots))
+	for i, v := range src.AdditionalCandidateSlots {
+		TimeStart, _ := time.Parse(v.StartTime, time.RFC3339)
+		TimeEnd, _ := time.Parse(v.EndTime, time.RFC3339)
+		dst.TimeWindows[i] = domain.DraftEventTimeWindow{
+			TimeWindowID: uuid.FromStringOrNil(v.Date + v.StartTime),
+			TimeStart:    TimeStart,
+			TimeEnd:      TimeEnd,
+		}
+	}
+	return
+}
