@@ -3,6 +3,7 @@ package router
 import (
 	"net/http"
 
+	"github.com/gofrs/uuid"
 	"github.com/labstack/echo/v4"
 	"github.com/traPtitech/knoQ/router/presentation"
 )
@@ -29,7 +30,16 @@ func (h *Handlers) HandleUpdateDraftEvent(c echo.Context) error {
 }
 
 func (h *Handlers) HandleDeleteDraftEvent(c echo.Context) error {
-	return nil
+	draftEventID, err := getPathDraftEventID(c)
+	if err != nil {
+		return notFound(err)
+	}
+
+	reqID := c.Get(userIDKey).(uuid.UUID)
+	if err = h.Service.DeleteDraftEvent(c.Request().Context(), reqID, draftEventID); err != nil {
+		return internalServerError(err)
+	}
+	return c.NoContent(http.StatusNoContent)
 }
 
 func (h *Handlers) HandleGetDraftEventResults(c echo.Context) error {
