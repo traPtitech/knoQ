@@ -245,3 +245,12 @@ func ConvDraftEventReqUpdateTodomainWriteDraftEventParams(src DraftEventReqUpdat
 	}
 	return
 }
+
+func ConvDomainDraftEventsToDraftEventsResElems(src []*domain.DraftEvent) (dst []*DraftEventRes) {
+	dst = make([]*DraftEventRes, len(src))
+	for i, v := range src {
+		a := ConvdomainDraftEventToDraftEventRes(*v)
+		dst[i] = &a
+	}
+	return
+}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/gofrs/uuid"
 	"github.com/labstack/echo/v4"
+	"github.com/traPtitech/knoQ/domain/filters"
 	"github.com/traPtitech/knoQ/router/presentation"
 )
 
@@ -64,7 +65,29 @@ func (h *Handlers) HandleGetDraftEventResults(c echo.Context) error {
 }
 
 func (h *Handlers) HandleGetMeDraftEvents(c echo.Context) error {
-	return nil
+	userID, err := getRequestUserID(c)
+	if err != nil {
+		return notFound(err)
+	}
+
+	values := c.QueryParams()
+
+	relationExpr := getUserRelationFilter(values, userID)
+
+	durationExpr, err := getDurationFilter(values)
+	if err != nil {
+		return judgeErrorResponse(err)
+	}
+
+	reqID := c.Get(userIDKey).(uuid.UUID)
+	combinedExpr := filters.AddAnd(relationExpr, durationExpr)
+
+	draftEvents, err := h.Service.GetDraftEvents(c.Request().Context(), reqID, combinedExpr)
+	if err != nil {
+		return judgeErrorResponse(err)
+	}
+	draftEventsRes := presentation.ConvDomainDraftEventsToDraftEventsResElems(draftEvents)
+	return c.JSON(http.StatusOK, draftEventsRes)
 }
 
 func (h *Handlers) HandleGetDraftEventsByUserID(c echo.Context) error {
