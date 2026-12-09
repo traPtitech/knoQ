@@ -1,7 +1,10 @@
 package router
 
 import (
+	"net/http"
+
 	"github.com/labstack/echo/v4"
+	"github.com/traPtitech/knoQ/router/presentation"
 )
 
 func (h *Handlers) HandlePostDraftEvent(c echo.Context) error {
@@ -9,7 +12,16 @@ func (h *Handlers) HandlePostDraftEvent(c echo.Context) error {
 }
 
 func (h *Handlers) HandleGetDraftEvent(c echo.Context) error {
-	return nil
+	draftEventID, err := getPathDraftEventID(c)
+	if err != nil {
+		return notFound(err)
+	}
+
+	draftEvent, err := h.Service.GetDraftEvent(c.Request().Context(), draftEventID)
+	if err != nil {
+		return judgeErrorResponse(err)
+	}
+	return c.JSON(http.StatusOK, presentation.ConvdomainDraftEventToDraftEventRes(*draftEvent))
 }
 
 func (h *Handlers) HandleUpdateDraftEvent(c echo.Context) error {
