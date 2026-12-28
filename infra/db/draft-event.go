@@ -51,7 +51,7 @@ func (repo *gormRepository) AddDraftEventTag(ctx context.Context, draftEventID u
 	return nil
 }
 
-func (repo *gormRepository) DeleteDraftEventTag(ctx context.Context, requesterID uuid.UUID, draftEventID uuid.UUID, tagName string) error {
+func (repo *gormRepository) DeleteDraftEventTag(ctx context.Context, draftEventID uuid.UUID, tagName string, deleteLocked bool) error {
 	return nil
 }
 
