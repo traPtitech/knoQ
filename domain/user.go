@@ -39,6 +39,7 @@ type UserService interface {
 
 	IsPrivilege(ctx context.Context, reqID uuid.UUID) bool
 	GrantPrivilege(ctx context.Context, userID uuid.UUID) error
+	RevokePrivilege(ctx context.Context, userID uuid.UUID) error
 	SyncUsers(ctx context.Context, reqID uuid.UUID) error
 }
 
@@ -74,6 +75,7 @@ type UserRepository interface {
 	GetAllUsers(ctx context.Context, onlyActive bool) ([]*User, error)
 	SyncUsers(ctx context.Context, args []SyncUserArgs) error
 	GrantPrivilege(ctx context.Context, userID uuid.UUID) error
+	RevokePrivilege(ctx context.Context, userID uuid.UUID) error
 	GetICalSecret(ctx context.Context, userID uuid.UUID) (string, error)
 	GetToken(ctx context.Context, userID uuid.UUID) (*oauth2.Token, error)
 }

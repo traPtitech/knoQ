@@ -150,6 +150,7 @@ func (h *Handlers) SetupRoute() *echo.Echo {
 			usersAPIWithPrivilegeAuth := usersAPI.Group("", h.PrivilegeUserMiddleware)
 			{
 				usersAPIWithPrivilegeAuth.PATCH("/:userid/privileged", h.HandleGrantPrivilege)
+				usersAPIWithPrivilegeAuth.PATCH("/:userid/unprivileged", h.HandleRevokePrivilege)
 				usersAPIWithPrivilegeAuth.POST("/sync", h.HandleSyncUser)
 			}
 		}

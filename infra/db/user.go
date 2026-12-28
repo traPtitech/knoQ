@@ -199,8 +199,18 @@ func (repo *gormRepository) GrantPrivilege(ctx context.Context, userID uuid.UUID
 	return defaultErrorHandling(err)
 }
 
+func (repo *gormRepository) RevokePrivilege(ctx context.Context, userID uuid.UUID) error {
+	err := revokePrivilege(getTx(ctx, repo.db.WithContext(ctx)), userID)
+	return defaultErrorHandling(err)
+}
+
 func grantPrivilege(db *gorm.DB, userID uuid.UUID) error {
 	err := db.Model(&User{ID: userID}).Update("privilege", true).Error
+	return err
+}
+
+func revokePrivilege(db *gorm.DB, userID uuid.UUID) error {
+	err := db.Model(&User{ID: userID}).Update("privilege", false).Error
 	return err
 }
 

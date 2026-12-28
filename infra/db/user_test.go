@@ -92,3 +92,30 @@ func Test_getUser(t *testing.T) {
 		assert.NoError(err)
 	})
 }
+
+func Test_Privilege(t *testing.T) {
+	r, assert, _, user := setupRepoWithUser(t,common)
+
+	t.Run("revoke privilege",func(_ *testing.T) {
+		u, err := getUser(r.db,user.ID)
+		assert.NoError(err)
+		assert.False(u.Privilege)
+
+		_, err = saveUser(r.db, &User{
+			ID:        user.ID,
+			Privilege: true,
+		})
+		assert.NoError(err)
+
+		u, err = getUser(r.db, user.ID)
+		assert.NoError(err)
+		assert.True(u.Privilege)
+
+		err = revokePrivilege(r.db, user.ID)
+		assert.NoError(err)
+
+		u, err = getUser(r.db, user.ID)
+		assert.NoError(err)
+		assert.False(u.Privilege)
+	})
+}
