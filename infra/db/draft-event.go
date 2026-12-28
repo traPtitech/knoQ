@@ -47,6 +47,14 @@ func (repo *gormRepository) GetAllDraftEvents(ctx context.Context, expr filters.
 	return []*domain.DraftEvent{}, nil
 }
 
+func (repo *gormRepository) AddDraftEventTag(ctx context.Context, draftEventID uuid.UUID, params domain.DraftEventTagParams) error {
+	return nil
+}
+
+func (repo *gormRepository) DeleteDraftEventTag(ctx context.Context, requesterID uuid.UUID, draftEventID uuid.UUID, tagName string) error {
+	return nil
+}
+
 func getDraftEvent(db *gorm.DB, draftEventID uuid.UUID) (*DraftEvent, error) {
 	draftEvent := DraftEvent{}
 	err := db.Take(&draftEvent, draftEventID).Error

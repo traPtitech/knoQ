@@ -81,6 +81,11 @@ func (e *WriteDraftEventParams) TimeConsistency() bool {
 	return true
 }
 
+type DraftEventTagParams struct {
+	Name   string
+	Locked bool
+}
+
 type DraftEventTimeWindow struct {
 	TimeWindowID uuid.UUID
 	TimeStart    time.Time
@@ -120,7 +125,7 @@ type DraftEventRepository interface {
 
 	DeleteDraftEvent(ctx context.Context, draftEventID uuid.UUID) error
 
-	AddDraftEventTag(ctx context.Context, draftEventID uuid.UUID, params EventTagParams) error
+	AddDraftEventTag(ctx context.Context, draftEventID uuid.UUID, params DraftEventTagParams) error
 
 	DeleteDraftEventTag(ctx context.Context, draftEventID uuid.UUID, tagName string, deleteLocked bool) error
 
