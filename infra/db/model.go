@@ -244,6 +244,6 @@ type DraftEvent struct {
 	Deadline         time.Time
 	Editable         bool
 	UserComments     []UserComment
-	TimeWindowStatus []TimeWindowInviteeStatus
+	TimeWindowStatus []TimeWindowInviteeStatus `gorm:"->; foreignKey:TimeWindowID; constraint:OnDelete:CASCADE;" cvt:"->"`
 	Model            `cvt:"->"`
 }
