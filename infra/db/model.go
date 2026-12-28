@@ -21,6 +21,11 @@ var tables = []interface{}{
 	EventTag{}, // Eventより下にないと、overrideされる
 	EventAdmin{},
 	EventAttendee{},
+	DraftEvent{}, // TODO: migration 層の部分はいまではなく後で行う
+	DraftEventInvitee{},
+	UserComment{},
+	TimeWindowInviteeStatus{},
+	InviteeStatus{},
 }
 
 type Model struct {
@@ -143,12 +148,28 @@ type EventTag struct {
 	Model   `cvt:"->"`
 }
 
+type DraftEventTag struct {
+	TagID        uuid.UUID  `gorm:"type:char(36); primaryKey" cvt:"ID"`
+	DraftEventID uuid.UUID  `gorm:"type:char(36); primaryKey"`
+	DraftEvent   DraftEvent `gorm:"->; foreignKey:EventID; constraint:OnDelete:CASCADE;"`
+	Tag          Tag        `gorm:"foreignKey:TagID; constraint:OnDelete:CASCADE;" cvt:"write:Name"`
+	Locked       bool
+	Model        `cvt:"->"`
+}
+
 //go:generate go run github.com/fuji8/gotypeconverter/cmd/gotypeconverter@latest -s []EventAdmin -d []RoomAdmin -o converter.go .
 type EventAdmin struct {
 	UserID  uuid.UUID `gorm:"type:char(36); primaryKey"`
 	EventID uuid.UUID `gorm:"type:char(36); primaryKey"`
 	User    User      `gorm:"->; foreignKey:UserID; constraint:OnDelete:CASCADE;" cvt:"->"`
 	Model   `cvt:"-"`
+}
+
+type DraftEventAdmin struct {
+	UserID       uuid.UUID `gorm:"type:char(36); primaryKey"`
+	DraftEventID uuid.UUID `gorm:"type:char(36); primaryKey"`
+	User         User      `gorm:"->; foreignKey:UserID; constraint:OnDelete:CASCADE;" cvt:"->"`
+	Model        `cvt:"-"`
 }
 
 type EventAttendee struct {
@@ -170,6 +191,18 @@ type UserComment struct {
 	Comment      string    `gorm:"type:TEXT"`
 	User         User      `gorm:"->; foreignKey:UserID; constraint:OnDelete:CASCADE;" cvt:"->"`
 	Model        `cvt:"->"`
+}
+
+type InviteeStatus struct {
+	UserID uuid.UUID `gorm:"type:char(36); primaryKey"`
+	Status int
+}
+
+type TimeWindowInviteeStatus struct {
+	TimeWindowID  uuid.UUID `gorm:"type:char(36); primaryKey"`
+	TimeStart     time.Time `gorm:"type:DATETIME; index"`
+	TimeEnd       time.Time `gorm:"type:DATETIME; index"`
+	InviteeStatus []InviteeStatus
 }
 
 // Event is event for gorm
@@ -197,17 +230,18 @@ type Event struct {
 }
 
 type DraftEvent struct {
-	ID             uuid.UUID `gorm:"type:char(36); primaryKey"`
-	Name           string    `gorm:"type:varchar(32); not null"`
-	Description    string    `gorm:"type:TEXT"`
-	CreatedByRefer uuid.UUID `gorm:"type:char(36); not null" cvt:"CreatedBy, <-"`
-	CreatedBy      User      `gorm:"->; foreignKey:CreatedByRefer; constraint:OnDelete:CASCADE;" cvt:"->"`
-	Admins         []EventAdmin
-	Tags           []EventTag
-	Invitees       []DraftEventInvitee
-	Open           bool
-	Deadline       time.Time
-	Editable       bool
-	UserComments   []UserComment
-	Model          `cvt:"->"`
+	ID               uuid.UUID `gorm:"type:char(36); primaryKey"`
+	Name             string    `gorm:"type:varchar(32); not null"`
+	Description      string    `gorm:"type:TEXT"`
+	CreatedByRefer   uuid.UUID `gorm:"type:char(36); not null" cvt:"CreatedBy, <-"`
+	CreatedBy        User      `gorm:"->; foreignKey:CreatedByRefer; constraint:OnDelete:CASCADE;" cvt:"->"`
+	Admins           []DraftEventAdmin
+	Tags             []DraftEventTag
+	Invitees         []DraftEventInvitee
+	Open             bool
+	Deadline         time.Time
+	Editable         bool
+	UserComments     []UserComment
+	TimeWindowStatus []TimeWindowInviteeStatus
+	Model            `cvt:"->"`
 }

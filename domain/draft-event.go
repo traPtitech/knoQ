@@ -29,13 +29,18 @@ type DraftEvent struct {
 	Deadline         time.Time
 	Editability      DraftEventEditability
 	Admins           []User
-	Tags             []EventTag
+	Tags             []DraftEventTag
 	Invitees         []User
 	Open             bool
-	TimeWindowStates []TimeWindowInviteeStatus
+	TimeWindowStatus []TimeWindowInviteeStatus
 	CreatedBy        User
 	UserComments     []UserComment
 	Model
+}
+
+type DraftEventTag struct {
+	Tag    Tag
+	Locked bool
 }
 
 type UserComment struct {

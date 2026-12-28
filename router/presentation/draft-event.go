@@ -132,7 +132,7 @@ func ConvdomainDraftEventToDraftEventRes(src domain.DraftEvent) (dst DraftEventR
 	dst.TotalInvitees = len(src.Invitees)
 
 	responsCounter := make(map[string]struct{})
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		for _, user := range window.UserResponses {
 			responsCounter[user.UserID.String()] = struct{}{}
 		}
@@ -157,7 +157,7 @@ func ConvdomainDraftEventToDraftEventResDetail(src domain.DraftEvent) (dst Draft
 
 	dst.Description = src.Description
 	dst.DraftEventCandidateSlots = make([]DraftEventCandidateSlotRes, 0)
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		dst.DraftEventCandidateSlots = append(dst.DraftEventCandidateSlots, ConvDomainTimeWindowToDraftEventCandidateSlotRes(window))
 	}
 	return
@@ -184,7 +184,7 @@ func ConvDomainDraftEventToDraftEventSchedulingResults(src domain.DraftEvent) (d
 	for _, v := range src.Invitees {
 		nonresponded[v.ID] = struct{}{}
 	}
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		for _, user := range window.UserResponses {
 			delete(nonresponded, user.UserID)
 		}
@@ -201,7 +201,7 @@ func ConvDomainDraftEventToDraftEventSchedulingResults(src domain.DraftEvent) (d
 
 	dst.Results = make([]SlotResult, 0)
 
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		availableCount := 0
 		availableUsers := make([]uuid.UUID, 0)
 		for _, resp := range window.UserResponses {

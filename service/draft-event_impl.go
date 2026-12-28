@@ -145,7 +145,7 @@ func (s *service) GetDraftEvents(ctx context.Context, requesterID uuid.UUID, exp
 }
 
 func (s *service) UpsertMeDraftEventAvailability(ctx context.Context, requesterID uuid.UUID, draftEventID uuid.UUID, schedule []domain.WriteTimeWindowAvailability) error {
-	draftEvent, err := s.GetEvent(ctx, draftEventID)
+	draftEvent, err := s.GetDraftEvent(ctx, draftEventID)
 	if err != nil {
 		return err
 	}

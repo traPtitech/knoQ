@@ -318,6 +318,11 @@ func convEventAdminTodomainUser(src EventAdmin) (dst domain.User) {
 	return
 }
 
+func convDraftEventAdminTodomainUser(src DraftEventAdmin) (dst domain.User) {
+	dst.ID = src.UserID
+	return
+}
+
 func convEventAttendeeTodomainAttendee(src EventAttendee) (dst domain.Attendee) {
 	dst.UserID = src.UserID
 	dst.Schedule = domain.ScheduleStatus(src.Schedule)
@@ -325,6 +330,12 @@ func convEventAttendeeTodomainAttendee(src EventAttendee) (dst domain.Attendee) 
 }
 
 func convEventTagTodomainEventTag(src EventTag) (dst domain.EventTag) {
+	dst.Tag = convTagTodomainTag(src.Tag)
+	dst.Locked = src.Locked
+	return
+}
+
+func convDraftEventTagTodomainEventTag(src DraftEventTag) (dst domain.DraftEventTag) {
 	dst.Tag = convTagTodomainTag(src.Tag)
 	dst.Locked = src.Locked
 	return
@@ -378,18 +389,33 @@ func convDraftEventTodomainDraftEvent(src DraftEvent) (dst domain.DraftEvent) {
 	dst.CreatedBy = convUserTodomainUser(src.CreatedBy)
 	dst.Admins = make([]domain.User, len(src.Admins))
 	for i := range src.Admins {
-		dst.Admins[i] = convEventAdminTodomainUser(src.Admins[i])
+		dst.Admins[i] = convDraftEventAdminTodomainUser(src.Admins[i])
 	}
-	dst.Tags = make([]domain.EventTag, len(src.Tags))
+	dst.Tags = make([]domain.DraftEventTag, len(src.Tags))
 	for i := range src.Tags {
-		dst.Tags[i] = convEventTagTodomainEventTag(src.Tags[i])
+		dst.Tags[i] = convDraftEventTagTodomainEventTag(src.Tags[i])
 	}
 	dst.Invitees = make([]domain.User, len(src.Invitees))
 	for i := range src.Invitees {
 		dst.Invitees[i] = convDraftEventInviteeTodomainUser(src.Invitees[i])
 	}
 	dst.Open = src.Open
-	dst.TimeWindowStates = make([]domain.TimeWindowInviteeStatus, 0)
+	dst.TimeWindowStatus = make([]domain.TimeWindowInviteeStatus, len(src.TimeWindowStatus))
+	for i, v := range src.TimeWindowStatus {
+		userResponse := make([]domain.TimeWindowUserResponse, len(v.InviteeStatus))
+		for j, u := range v.InviteeStatus {
+			userResponse[j] = domain.TimeWindowUserResponse{
+				UserID:                 u.UserID,
+				TimeWindowAvailability: domain.TimeWindowUserStatus(u.Status),
+			}
+		}
+		dst.TimeWindowStatus[i] = domain.TimeWindowInviteeStatus{
+			TimeWindowID:  v.TimeWindowID,
+			TimeStart:     v.TimeStart,
+			TimeEnd:       v.TimeEnd,
+			UserResponses: userResponse,
+		}
+	}
 	dst.CreatedAt = src.CreatedAt
 	dst.UpdatedAt = src.UpdatedAt
 	dst.DeletedAt = new(time.Time)
