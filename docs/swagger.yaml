@@ -697,6 +697,24 @@ paths:
         '404':
           description: Not Found
 
+  /users/{userID}/unprivileged:
+    parameters:
+      - $ref: '#/components/parameters/userID'
+    patch:
+      tags:
+        - users
+      operationId: revokePrivilege
+      description: 管理者権限を取り消ししたいuserのuserIDをパラメータに入れる. APIを叩く本人が管理者権限を持っている必要がある.
+      responses:
+        '204':
+          $ref: '#/components/responses/Nocontent'
+        '400':
+          description: Bad Request
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+
   /tags:
     get:
       tags:

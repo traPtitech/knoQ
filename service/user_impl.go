@@ -212,3 +212,17 @@ func (s *service) GrantPrivilege(ctx context.Context, userID uuid.UUID) error {
 	})
 	return defaultErrorHandling(err)
 }
+
+func (s *service) RevokePrivilege(ctx context.Context, userID uuid.UUID) error {
+	err := s.TxManager.Do(ctx, func(ctx context.Context) error {
+		user, err := s.GormRepo.GetUser(ctx, userID)
+		if err != nil {
+			return err
+		}
+		if !user.Privileged {
+			return fmt.Errorf("%w: user is not privileged", domain.ErrBadRequest)
+		}
+		return s.GormRepo.RevokePrivilege(ctx, userID)
+	})
+	return defaultErrorHandling(err)
+}

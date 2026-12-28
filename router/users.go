@@ -98,3 +98,17 @@ func (h *Handlers) HandleGrantPrivilege(c echo.Context) error {
 	}
 	return c.NoContent(http.StatusCreated)
 }
+
+// 権限のあるユーザーに権限を削除
+func (h *Handlers) HandleRevokePrivilege(c echo.Context) error {
+	ctx := c.Request().Context()
+	userID, err := getPathUserID(c)
+	if err != nil {
+		return notFound(err)
+	}
+	err = h.Service.RevokePrivilege(ctx, userID)
+	if err != nil {
+		return judgeErrorResponse(err)
+	}
+	return c.NoContent(http.StatusNoContent)
+}
