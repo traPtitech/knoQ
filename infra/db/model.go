@@ -22,6 +22,8 @@ var tables = []interface{}{
 	EventAdmin{},
 	EventAttendee{},
 	DraftEvent{}, // TODO: migration 層の部分はいまではなく後で行う
+	DraftEventTag{},
+	DraftEventInvitee{},
 	DraftEventInvitee{},
 	UserComment{},
 	TimeWindowInviteeStatus{},
