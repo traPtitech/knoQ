@@ -132,7 +132,7 @@ func ConvdomainDraftEventToDraftEventRes(src domain.DraftEvent) (dst DraftEventR
 	dst.TotalInvitees = len(src.Invitees)
 
 	responsCounter := make(map[string]struct{})
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		for _, user := range window.UserResponses {
 			responsCounter[user.UserID.String()] = struct{}{}
 		}
@@ -157,7 +157,7 @@ func ConvdomainDraftEventToDraftEventResDetail(src domain.DraftEvent) (dst Draft
 
 	dst.Description = src.Description
 	dst.DraftEventCandidateSlots = make([]DraftEventCandidateSlotRes, 0)
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		dst.DraftEventCandidateSlots = append(dst.DraftEventCandidateSlots, ConvDomainTimeWindowToDraftEventCandidateSlotRes(window))
 	}
 	return
@@ -184,7 +184,7 @@ func ConvDomainDraftEventToDraftEventSchedulingResults(src domain.DraftEvent) (d
 	for _, v := range src.Invitees {
 		nonresponded[v.ID] = struct{}{}
 	}
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		for _, user := range window.UserResponses {
 			delete(nonresponded, user.UserID)
 		}
@@ -201,7 +201,7 @@ func ConvDomainDraftEventToDraftEventSchedulingResults(src domain.DraftEvent) (d
 
 	dst.Results = make([]SlotResult, 0)
 
-	for _, window := range src.TimeWindowStates {
+	for _, window := range src.TimeWindowStatus {
 		availableCount := 0
 		availableUsers := make([]uuid.UUID, 0)
 		for _, resp := range window.UserResponses {
@@ -218,6 +218,39 @@ func ConvDomainDraftEventToDraftEventSchedulingResults(src domain.DraftEvent) (d
 				AvailabilityRate: float32(availableCount) / float32(len(src.Invitees)),
 			},
 		)
+	}
+	return
+}
+
+func ConvDraftEventReqUpdateTodomainWriteDraftEventParams(src DraftEventReqUpdate) (dst domain.WriteDraftEventParams) {
+	dst.Name = src.Name
+	dst.Description = src.Description
+	dst.Open = src.Open
+	dst.Deadline = src.Deadline
+	dst.Admins = src.Admins
+	dst.Invitees = src.Invitees
+	dst.Tags = make([]domain.EventTagParams, len(src.Tags))
+	for i := range src.Tags {
+		dst.Tags[i] = domain.EventTagParams(src.Tags[i])
+	}
+	dst.TimeWindows = make([]domain.DraftEventTimeWindow, len(src.AdditionalCandidateSlots))
+	for i, v := range src.AdditionalCandidateSlots {
+		TimeStart, _ := time.Parse(v.StartTime, time.RFC3339)
+		TimeEnd, _ := time.Parse(v.EndTime, time.RFC3339)
+		dst.TimeWindows[i] = domain.DraftEventTimeWindow{
+			TimeWindowID: uuid.FromStringOrNil(v.Date + v.StartTime),
+			TimeStart:    TimeStart,
+			TimeEnd:      TimeEnd,
+		}
+	}
+	return
+}
+
+func ConvDomainDraftEventsToDraftEventsResElems(src []*domain.DraftEvent) (dst []*DraftEventRes) {
+	dst = make([]*DraftEventRes, len(src))
+	for i, v := range src {
+		a := ConvdomainDraftEventToDraftEventRes(*v)
+		dst[i] = &a
 	}
 	return
 }

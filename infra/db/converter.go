@@ -144,6 +144,18 @@ func ConvSPEventToSPdomainEvent(src []*Event) (dst []*domain.Event) {
 	}
 	return
 }
+
+func ConvSPDraftEventToSPdomainDraftEvent(src []*DraftEvent) (dst []*domain.DraftEvent) {
+	dst = make([]*domain.DraftEvent, len(src))
+	for i := range src {
+		if src[i] != nil {
+			dst[i] = new(domain.DraftEvent)
+			(*dst[i]) = convDraftEventTodomainDraftEvent((*src[i]))
+		}
+	}
+	return
+}
+
 func ConvSPGroupMemberToSuuidUUID(src []*GroupMember) (dst []uuid.UUID) {
 	dst = make([]uuid.UUID, len(src))
 	for i := range src {
@@ -306,16 +318,29 @@ func convEventAdminTodomainUser(src EventAdmin) (dst domain.User) {
 	return
 }
 
+func convDraftEventAdminTodomainUser(src DraftEventAdmin) (dst domain.User) {
+	dst.ID = src.UserID
+	return
+}
+
 func convEventAttendeeTodomainAttendee(src EventAttendee) (dst domain.Attendee) {
 	dst.UserID = src.UserID
 	dst.Schedule = domain.ScheduleStatus(src.Schedule)
 	return
 }
+
 func convEventTagTodomainEventTag(src EventTag) (dst domain.EventTag) {
 	dst.Tag = convTagTodomainTag(src.Tag)
 	dst.Locked = src.Locked
 	return
 }
+
+func convDraftEventTagTodomainEventTag(src DraftEventTag) (dst domain.DraftEventTag) {
+	dst.Tag = convTagTodomainTag(src.Tag)
+	dst.Locked = src.Locked
+	return
+}
+
 func convEventTodomainEvent(src Event) (dst domain.Event) {
 	dst.ID = src.ID
 	dst.Name = src.Name
@@ -347,8 +372,55 @@ func convEventTodomainEvent(src Event) (dst domain.Event) {
 	return
 }
 
-func convEventTodomainDraftEvent(src DraftEvent) (dst domain.DraftEvent) {
-	// 変換する
+func convDraftEventInviteeTodomainUser(src DraftEventInvitee) (dst domain.User) {
+	dst.ID = src.UserID
+	return
+}
+
+func convDraftEventTodomainDraftEvent(src DraftEvent) (dst domain.DraftEvent) {
+	dst.ID = src.ID
+	dst.Name = src.Name
+	dst.Description = src.Description
+	dst.Deadline = src.Deadline
+	dst.Editability = domain.EventUneditable
+	if src.Editable {
+		dst.Editability = domain.EventEditable
+	}
+	dst.CreatedBy = convUserTodomainUser(src.CreatedBy)
+	dst.Admins = make([]domain.User, len(src.Admins))
+	for i := range src.Admins {
+		dst.Admins[i] = convDraftEventAdminTodomainUser(src.Admins[i])
+	}
+	dst.Tags = make([]domain.DraftEventTag, len(src.Tags))
+	for i := range src.Tags {
+		dst.Tags[i] = convDraftEventTagTodomainEventTag(src.Tags[i])
+	}
+	dst.Invitees = make([]domain.User, len(src.Invitees))
+	for i := range src.Invitees {
+		dst.Invitees[i] = convDraftEventInviteeTodomainUser(src.Invitees[i])
+	}
+	dst.Open = src.Open
+	dst.TimeWindowStatus = make([]domain.TimeWindowInviteeStatus, len(src.TimeWindowStatus))
+	for i, v := range src.TimeWindowStatus {
+		userResponse := make([]domain.TimeWindowUserResponse, len(v.InviteeStatus))
+		for j, u := range v.InviteeStatus {
+			userResponse[j] = domain.TimeWindowUserResponse{
+				UserID:                 u.UserID,
+				TimeWindowAvailability: domain.TimeWindowUserStatus(u.Status),
+			}
+		}
+		dst.TimeWindowStatus[i] = domain.TimeWindowInviteeStatus{
+			TimeWindowID:  v.TimeWindowID,
+			TimeStart:     v.TimeStart,
+			TimeEnd:       v.TimeEnd,
+			UserResponses: userResponse,
+		}
+	}
+	dst.CreatedAt = src.CreatedAt
+	dst.UpdatedAt = src.UpdatedAt
+	dst.DeletedAt = new(time.Time)
+	(*dst.DeletedAt) = convgormDeletedAtTotimeTime(src.DeletedAt)
+	dst.UserComments = make([]domain.UserComment, len(src.UserComments))
 	return
 }
 
