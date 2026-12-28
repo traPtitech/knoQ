@@ -1,9 +1,9 @@
 # gomod
-/go.mod @Nzt3-gh @nyson411
-/go.sum @Nzt3-gh @nyson411
+/go.mod @Nzt3-gh @HokubuSubway
+/go.sum @Nzt3-gh @HokubuSubway
 
 # github-actions
-/.github/workflows/ @Nzt3-gh @nyson411
+/.github/workflows/ @Nzt3-gh @HokubuSubway
 
 # docker
-/Dockerfile @Nzt3-gh @nyson411
+/Dockerfile @Nzt3-gh @HokubuSubway
