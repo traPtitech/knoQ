@@ -112,7 +112,7 @@ func (s *service) AddDraftEventTag(ctx context.Context, requesterID uuid.UUID, d
 	}
 
 	err := s.TxManager.Do(ctx, func(ctx context.Context) error {
-		return s.GormRepo.AddEventTag(ctx, draftEventID, domain.EventTagParams{
+		return s.GormRepo.AddDraftEventTag(ctx, draftEventID, domain.EventTagParams{
 			Name: tagName, Locked: locked,
 		})
 	})
@@ -123,7 +123,7 @@ func (s *service) DeleteDraftEventTag(ctx context.Context, requesterID uuid.UUID
 	deleteLocked := s.IsDraftEventAdmins(ctx, requesterID, draftEventID)
 
 	err := s.TxManager.Do(ctx, func(ctx context.Context) error {
-		return s.GormRepo.DeleteEventTag(ctx, draftEventID, tagName, deleteLocked)
+		return s.GormRepo.DeleteDraftEventTag(ctx, draftEventID, tagName, deleteLocked)
 	})
 	return err
 }

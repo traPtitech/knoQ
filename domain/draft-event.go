@@ -120,9 +120,9 @@ type DraftEventRepository interface {
 
 	DeleteDraftEvent(ctx context.Context, draftEventID uuid.UUID) error
 
-	AddEventTag(ctx context.Context, draftEventID uuid.UUID, params EventTagParams) error
+	AddDraftEventTag(ctx context.Context, draftEventID uuid.UUID, params EventTagParams) error
 
-	DeleteEventTag(ctx context.Context, draftEventID uuid.UUID, tagName string, deleteLocked bool) error
+	DeleteDraftEventTag(ctx context.Context, draftEventID uuid.UUID, tagName string, deleteLocked bool) error
 
 	UpsertDraftEventSchedule(ctx context.Context, draftEventID uuid.UUID, userID uuid.UUID, scheduleStatus []WriteTimeWindowAvailability) error
 
