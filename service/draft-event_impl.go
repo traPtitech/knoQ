@@ -112,7 +112,7 @@ func (s *service) AddDraftEventTag(ctx context.Context, requesterID uuid.UUID, d
 	}
 
 	err := s.TxManager.Do(ctx, func(ctx context.Context) error {
-		return s.GormRepo.AddDraftEventTag(ctx, draftEventID, domain.EventTagParams{
+		return s.GormRepo.AddDraftEventTag(ctx, draftEventID, domain.DraftEventTagParams{
 			Name: tagName, Locked: locked,
 		})
 	})
