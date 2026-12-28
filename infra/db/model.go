@@ -153,7 +153,7 @@ type EventTag struct {
 type DraftEventTag struct {
 	TagID        uuid.UUID  `gorm:"type:char(36); primaryKey" cvt:"ID"`
 	DraftEventID uuid.UUID  `gorm:"type:char(36); primaryKey"`
-	DraftEvent   DraftEvent `gorm:"->; foreignKey:EventID; constraint:OnDelete:CASCADE;"`
+	DraftEvent   DraftEvent `gorm:"->; foreignKey:DraftEventID; constraint:OnDelete:CASCADE;"`
 	Tag          Tag        `gorm:"foreignKey:TagID; constraint:OnDelete:CASCADE;" cvt:"write:Name"`
 	Locked       bool
 	Model        `cvt:"->"`
@@ -201,10 +201,10 @@ type InviteeStatus struct {
 }
 
 type TimeWindowInviteeStatus struct {
-	TimeWindowID  uuid.UUID `gorm:"type:char(36); primaryKey"`
-	TimeStart     time.Time `gorm:"type:DATETIME; index"`
-	TimeEnd       time.Time `gorm:"type:DATETIME; index"`
-	InviteeStatus []InviteeStatus
+	TimeWindowID  uuid.UUID       `gorm:"type:char(36); primaryKey"`
+	TimeStart     time.Time       `gorm:"type:DATETIME; index"`
+	TimeEnd       time.Time       `gorm:"type:DATETIME; index"`
+	InviteeStatus []InviteeStatus `gorm:"->; foreignKey:UserID; constraint:OnDelete:CASCADE;" cvt:"->"`
 }
 
 // Event is event for gorm
